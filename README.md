@@ -1,11 +1,26 @@
-# Library Management System API
+# Library Management System
 
-A RESTful Library Management System API built with NestJS, TypeScript, Prisma ORM, and PostgreSQL. It provides book and genre management, user registration, JWT authentication, role-based authorization, input validation, searching, filtering, and pagination.
+A full-stack Library Management System built with NestJS, React, TypeScript, Prisma ORM, and PostgreSQL.
+
+The application provides a RESTful API for managing books, genres, users, authentication, and authorization, together with a responsive React frontend for browsing and discovering books.
 
 ## Features
 
+### Frontend
+- Responsive library catalogue interface.
+- Browse available books with cover images.
+- Search books by title or author.
+- Filter books by genre.
+- Sort books alphabetically by title or author.
+- View individual book details.
+- Debounced search for improved performance.
+- Loading skeletons and error handling.
+- Responsive layouts for desktop, tablet, and mobile devices.
+- Navigation between Home, Explore Books, About, and book detail pages.
+
+### Backend
 - User registration and login.
-- Secure password hashing using bcrypt.
+- Password hashing using bcrypt.
 - JWT-based authentication.
 - Role-based authorization using PATRON and LIBRARIAN roles.
 - Complete Genre CRUD operations.
@@ -18,6 +33,14 @@ A RESTful Library Management System API built with NestJS, TypeScript, Prisma OR
 
 ## Technologies Used
 
+### Frontend
+- React
+- JavaScript
+- Vite
+- React Router
+- CSS
+
+### Backend
 - Node.js
 - TypeScript
 - NestJS
@@ -47,23 +70,53 @@ library-management-system/
 │   │   └── main.ts
 │   ├── .env.example
 │   └── package.json
+├── client/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── .gitignore
+│   └── package.json
 ├── docs/
 │   └── postman_collection.json
 └── README.md
 ```
 
-## Installation
+## Prerequisites
 
-Clone the repository:
+Install the following before running the application:
+
+- Node.js (v22 recommended).
+- npm.
+- PostgreSQL database.
+- Git.
+
+## Installation and Setup
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/mutukuobadiah254-ops/library-management-system.git
 ```
 
+Navigate into the project:
+
+```bash
+cd library-management-system
+```
+
+### 2. Backend Setup
+
 Navigate to the API directory:
 
 ```bash
-cd library-management-system/api
+cd api
 ```
 
 Install dependencies:
@@ -72,22 +125,22 @@ Install dependencies:
 npm install
 ```
 
-## Environment Configuration
+### 3. Configure Backend Environment Variables
 
 Create a `.env` file inside the `api` directory using `.env.example` as a template.
 
-Configure the following variables:
+Configure:
 
 ```env
 DATABASE_URL="your_postgresql_connection_string"
 JWT_SECRET="your_long_random_secret"
 ```
 
-Replace the placeholders with your own database connection string and a secure JWT secret.
+Replace the placeholders with your actual PostgreSQL connection string and a secure JWT secret.
 
 Never commit your actual `.env` file or expose your credentials.
 
-## Database Setup
+### 4. Database Setup
 
 Generate the Prisma Client:
 
@@ -109,25 +162,61 @@ npx prisma db seed
 
 The seed script creates sample genres and books for testing.
 
-## Running the Application
+### 5. Start the Backend
 
-Start the development server:
+Run:
 
 ```bash
 npm run start:dev
 ```
 
-The API runs at:
+The backend API runs at:
 
 ```text
 http://localhost:3000
 ```
 
-Build the application:
+Keep this terminal running.
+
+### 6. Frontend Setup
+
+Open a second terminal and navigate to the frontend directory:
 
 ```bash
-npm run build
+cd library-management-system/client
 ```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create a `.env` file using `.env.example` as a template.
+
+Configure:
+
+```env
+VITE_API_URL=http://localhost:3000
+```
+
+### 7. Start the Frontend
+
+Run:
+
+```bash
+npm run dev
+```
+
+Vite will display the local development address, normally:
+
+```text
+http://localhost:5173
+```
+
+Open the address in your browser to use the application.
+
+The backend and frontend must both be running for the complete application to work.
 
 ## API Endpoints
 
@@ -158,7 +247,7 @@ npm run build
 | PATCH | `/books/:id` | Update a book |
 | DELETE | `/books/:id` | Delete a book |
 
-### Book Filtering and Pagination
+### Book Searching, Filtering and Pagination
 
 Examples:
 
@@ -168,20 +257,20 @@ GET /books?search=Harry
 GET /books?page=1&limit=5
 ```
 
-The search functionality supports matching book titles and authors.
+Search supports matching book titles and authors.
 
 ## Authentication and Authorization
 
 The API uses JWT authentication.
 
-Newly registered users receive the `PATRON` role by default.
+Newly registered users receive the PATRON role by default.
 
-The roles are:
+Available roles:
 
 - **PATRON:** Can access public book retrieval endpoints.
 - **LIBRARIAN:** Can create, update, and delete books.
 
-Protected book operations require a valid JWT bearer token and the LIBRARIAN role.
+Protected operations require a valid JWT bearer token and the LIBRARIAN role.
 
 Example authorization header:
 
@@ -189,25 +278,9 @@ Example authorization header:
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
 
-## Validation and Error Handling
-
-The application uses NestJS ValidationPipe with whitelist and transformation enabled.
-
-DTOs validate incoming data, including:
-
-- Required fields.
-- String values.
-- Email addresses.
-- Minimum and maximum lengths.
-- Integer values.
-- Valid pagination parameters.
-- Valid date strings.
-
-The API also handles common database errors, including duplicate records, missing records, and foreign-key conflicts.
-
 ## Testing with Postman
 
-Import the following collection into Postman:
+Import the Postman collection:
 
 ```text
 docs/postman_collection.json
@@ -221,7 +294,7 @@ The collection contains requests for:
 - Book searching and filtering.
 - Pagination.
 
-Log in to obtain a JWT token before testing protected book operations. Use a LIBRARIAN account for book creation, updating, and deletion.
+Log in to obtain a JWT token before testing protected operations.
 
 ## Schema Decisions
 
@@ -252,7 +325,7 @@ The Book model stores library book information.
 - `title`: Book title.
 - `author`: Book author.
 - `isbn`: Unique ISBN.
-- `totalCopies`: Number of available copies recorded.
+- `totalCopies`: Number of copies recorded.
 - `publishedAt`: Optional publication date.
 - `genreId`: Foreign key referencing Genre.
 - `createdAt`: Record creation timestamp.
@@ -263,12 +336,28 @@ A genre can contain multiple books, while each book belongs to one genre.
 
 The `genreId` foreign key maintains this relationship and prevents deleting a genre that is still referenced by books.
 
+## Validation and Error Handling
+
+The application uses NestJS ValidationPipe with whitelist and transformation enabled.
+
+DTOs validate incoming data, including:
+
+- Required fields.
+- String values.
+- Email addresses.
+- Minimum and maximum lengths.
+- Integer values.
+- Valid pagination parameters.
+- Valid date strings.
+
+The API also handles common database errors, including duplicate records, missing records, and foreign-key conflicts.
+
 ## Security
 
 - Passwords are hashed using bcrypt before storage.
 - Authentication uses signed JWT tokens.
 - Protected routes require authentication.
-- Librarian-only book operations use role-based authorization.
+- Librarian-only operations use role-based authorization.
 - Environment variables are excluded from version control.
 
 ## License
